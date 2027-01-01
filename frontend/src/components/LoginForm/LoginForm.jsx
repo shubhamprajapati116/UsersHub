@@ -1,6 +1,8 @@
 import "./LoginForm.css";
 import { Link } from "react-router-dom";
 import PasswordInput from "../PasswordInput/PasswordInput";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function AuthBrandPanel() {
   return (
@@ -70,6 +72,75 @@ function AuthBrandPanel() {
 }
 
 function LoginForm() {
+  const navigate = useNavigate();
+  const [error, seterror] = useState({});
+  const [loading, setloading] = useState(false);
+  const [formdata, setformdata] = useState({
+    email: "",
+    password: "",
+  });
+
+  const handlechange = (e) => {
+    const { name, value } = e.target;
+    setformdata({
+      ...formdata,
+      [name]: value,
+    });
+    seterror({
+      ...error,
+      [name]: "",
+    });
+  };
+
+  const handlesubmit = async (e) => {
+    e.preventDefault();
+    const newerror = {};
+    const email = formdata.email.trim();
+    const password = formdata.password;
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email) {
+      newerror.email = "email is require";
+    } else if (!emailPattern.test(email)) {
+      newerror.email = "please enter a valid email";
+    }
+    if (!password) {
+      newerror.password = "password is required";
+    }
+    seterror(newerror);
+    if (Object.keys(newerror).length > 0) {
+      return;
+    }
+    const senddata = {
+      email,
+      password,
+    };
+    try {
+      setloading(true);
+      const res = await fetch(`${import.meta.env.VITE_URL}/api/login`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(senddata),
+      });
+      const data = await res.json();
+      console.log(data);
+      if (!res.ok) {
+        console.log("backend error", data.message);
+        return;
+      }
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+      }
+      console.log("login success:", data);
+      navigate("/profile");
+    } catch (err) {
+      console.log("invalid server issuee", err);
+    } finally {
+      setloading(false);
+    }
+  };
   return (
     <div className="auth-split">
       <AuthBrandPanel />
@@ -85,7 +156,7 @@ function LoginForm() {
             Welcome back! Please enter your details.
           </p>
 
-          <form onSubmit={(e) => e.preventDefault()} noValidate>
+          <form onSubmit={handlesubmit} noValidate>
             <label className="form-label" htmlFor="email">
               Email
             </label>
@@ -95,7 +166,10 @@ function LoginForm() {
               placeholder="you@example.com"
               id="email"
               name="email"
+              onChange={handlechange}
+              value={formdata.email}
             />
+            {error.email && <span className="form-error">{error.email}</span>}
 
             <label className="form-label" htmlFor="password">
               Password
@@ -104,7 +178,12 @@ function LoginForm() {
               id="password"
               name="password"
               placeholder="••••••••"
+              onChange={handlechange}
+              value={formdata.password}
             />
+            {error.password && (
+              <span className="form-error">{error.password}</span>
+            )}
 
             <div className="auth-link-row">
               <Link to="/forgotpassword">Forgot password?</Link>
@@ -113,8 +192,9 @@ function LoginForm() {
             <button
               className="btn btn-primary btn-full login-submit"
               type="submit"
+              disabled={loading}
             >
-              Sign in
+              {loading ? "Signing in..." : "Sign in"}
             </button>
 
             <div className="auth-footer">

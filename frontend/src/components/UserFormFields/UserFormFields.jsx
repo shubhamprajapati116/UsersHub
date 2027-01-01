@@ -6,13 +6,21 @@ function UserFormFields({
   showCancelButton = false,
   onCancel,
   buttontext = "Submit",
+  handlechange = () => {},
+  handleSubmit = (e) => e.preventDefault(),
+  loading,
+  errors = {},
+  formdata = {
+    name: "",
+    email: "",
+    dob: "",
+    gender: "",
+    password: "",
+    profilephoto: "",
+  },
 }) {
   return (
-    <form
-      noValidate
-      onSubmit={(e) => e.preventDefault()}
-      className="register-form"
-    >
+    <form noValidate onSubmit={handleSubmit} className="register-form">
       <div className="form-grid">
         <div className="form-field">
           <label className="form-label" htmlFor="name">
@@ -20,12 +28,15 @@ function UserFormFields({
           </label>
           <input
             className="form-input"
+            onChange={handlechange}
             maxLength={50}
             type="text"
             id="name"
             name="name"
+            value={formdata.name}
             placeholder="John Doe"
           />
+          {errors.name && <span className="form-error">{errors.name}</span>}
         </div>
 
         <div className="form-field">
@@ -38,7 +49,10 @@ function UserFormFields({
             id="email"
             name="email"
             placeholder="you@gmail.com"
+            onChange={handlechange}
+            value={formdata.email}
           />
+          {errors.email && <span className="form-error">{errors.email}</span>}
         </div>
       </div>
 
@@ -50,7 +64,12 @@ function UserFormFields({
           id="password"
           name="password"
           placeholder="Minimum 8 characters"
+          onChange={handlechange}
+          value={formdata.password}
         />
+        {errors.password && (
+          <span className="form-error">{errors.password}</span>
+        )}
       </div>
 
       <div className="form-grid">
@@ -58,24 +77,39 @@ function UserFormFields({
           <label className="form-label" htmlFor="gender">
             Gender
           </label>
-          <select className="form-select" id="gender" name="gender">
+          <select
+            className="form-select"
+            id="gender"
+            name="gender"
+            value={formdata.gender}
+            onChange={handlechange}
+          >
             <option value="">Select gender</option>
             <option value="male">Male</option>
             <option value="female">Female</option>
           </select>
+          {errors.gender && <span className="form-error">{errors.gender}</span>}
         </div>
 
         <div className="form-field">
           <label className="form-label" htmlFor="dob">
             Date of birth
           </label>
-          <input className="form-input" type="date" id="dob" name="dob" />
+          <input
+            className="form-input"
+            type="date"
+            id="dob"
+            name="dob"
+            onChange={handlechange}
+            value={formdata.dob}
+          />
+          {errors.dob && <span className="form-error">{errors.dob}</span>}
         </div>
       </div>
 
       <div className="form-field">
         <label className="form-label" htmlFor="profilephoto">
-          Profile photo
+          profilephoto
         </label>
         <input
           className="form-input"
@@ -83,7 +117,11 @@ function UserFormFields({
           id="profilephoto"
           name="profilephoto"
           accept="image/*"
+          onChange={handlechange}
         />
+        {errors.profilephoto && (
+          <span className="form-error">{errors.profilephoto}</span>
+        )}
       </div>
 
       <div className="form-actions">
@@ -97,7 +135,7 @@ function UserFormFields({
           </button>
         )}
 
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" disabled={loading} className="btn btn-primary">
           {buttontext}
         </button>
       </div>

@@ -1,8 +1,16 @@
-function EditUserForm({ submitText = "Save Changes", onCancel, variant = "" }) {
+function EditUserForm({
+  submitText = "Save Changes",
+  onCancel,
+  variant = "",
+  errors = {},
+  formdata = {},
+  handlechange,
+  handeSubmit,
+}) {
   return (
     <form
       noValidate
-      onSubmit={(e) => e.preventDefault()}
+      onSubmit={handeSubmit}
       className={`edit-user-form ${variant}`}
     >
       {/* ================= Profile Photo ================= */}
@@ -27,7 +35,9 @@ function EditUserForm({ submitText = "Save Changes", onCancel, variant = "" }) {
               id="profilephoto"
               name="profilephoto"
               accept="image/*"
+              onChange={handlechange}
             />
+            {errors.profilephoto && <span className="form-error">{errors.profilephoto}</span>}
           </div>
         </div>
       </section>
@@ -51,7 +61,10 @@ function EditUserForm({ submitText = "Save Changes", onCancel, variant = "" }) {
               name="name"
               maxLength={50}
               placeholder="John Doe"
+              value={formdata.name || ""}
+              onChange={handlechange}
             />
+            {errors.name && <span className="form-error">{errors.name}</span>}
           </div>
 
           <div className="form-field">
@@ -64,25 +77,43 @@ function EditUserForm({ submitText = "Save Changes", onCancel, variant = "" }) {
               id="email"
               name="email"
               placeholder="you@gmail.com"
+              value={formdata.email || ""}
+              onChange={handlechange}
             />
+            {errors.email && <span className="form-error">{errors.email}</span>}
           </div>
 
           <div className="form-field">
             <label className="form-label" htmlFor="gender">
               Gender
             </label>
-            <select className="form-select" id="gender" name="gender">
+            <select
+              className="form-select"
+              id="gender"
+              name="gender"
+              value={formdata.gender || ""}
+              onChange={handlechange}
+            >
               <option value="">Select gender</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
             </select>
+            {errors.gender && <span className="form-error">{errors.gender}</span>}
           </div>
 
           <div className="form-field">
             <label className="form-label" htmlFor="dob">
               Date of Birth
             </label>
-            <input className="form-input" type="date" id="dob" name="dob" />
+            <input
+              className="form-input"
+              type="date"
+              id="dob"
+              name="dob"
+              value={formdata.dob || ""}
+              onChange={handlechange}
+            />
+            {errors.dob && <span className="form-error">{errors.dob}</span>}
           </div>
 
           <div className="form-field">
@@ -95,7 +126,10 @@ function EditUserForm({ submitText = "Save Changes", onCancel, variant = "" }) {
               id="phone"
               name="phone"
               placeholder="9876543210"
+              value={formdata.phone || ""}
+              onChange={handlechange}
             />
+            {errors.phone && <span className="form-error">{errors.phone}</span>}
           </div>
         </div>
       </section>
@@ -118,7 +152,10 @@ function EditUserForm({ submitText = "Save Changes", onCancel, variant = "" }) {
               id="country"
               name="country"
               placeholder="India"
+              value={formdata.country || ""}
+              onChange={handlechange}
             />
+            {errors.country && <span className="form-error">{errors.country}</span>}
           </div>
 
           <div className="form-field">
@@ -131,7 +168,10 @@ function EditUserForm({ submitText = "Save Changes", onCancel, variant = "" }) {
               id="state"
               name="state"
               placeholder="Gujarat"
+              value={formdata.state || ""}
+              onChange={handlechange}
             />
+            {errors.state && <span className="form-error">{errors.state}</span>}
           </div>
 
           <div className="form-field">
@@ -144,7 +184,10 @@ function EditUserForm({ submitText = "Save Changes", onCancel, variant = "" }) {
               id="city"
               name="city"
               placeholder="Ahmedabad"
+              value={formdata.city || ""}
+              onChange={handlechange}
             />
+            {errors.city && <span className="form-error">{errors.city}</span>}
           </div>
         </div>
       </section>
@@ -166,8 +209,11 @@ function EditUserForm({ submitText = "Save Changes", onCancel, variant = "" }) {
             name="bio"
             rows="5"
             maxLength={250}
+            value={formdata.bio || ""}
             placeholder="Tell us something about yourself..."
+            onChange={handlechange}
           />
+          {errors.bio && <span className="form-error">{errors.bio}</span>}
         </div>
       </section>
 

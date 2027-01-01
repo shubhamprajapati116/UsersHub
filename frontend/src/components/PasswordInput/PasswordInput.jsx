@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
-function PasswordInput({ name, placeholder, id }) {
+function PasswordInput({ name, placeholder, id, onChange, value }) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -13,6 +13,8 @@ function PasswordInput({ name, placeholder, id }) {
           placeholder={placeholder}
           className="form-input"
           id={id}
+          onChange={onChange}
+          value={value}
         />
         <button
           type="button"

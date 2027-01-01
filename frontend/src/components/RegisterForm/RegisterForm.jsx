@@ -1,7 +1,117 @@
 import "./RegisterForm.css";
 import UserFormFields from "../UserFormFields/UserFormFields";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+// import { FaMarsDouble } from "react-icons/fa";
 
 function RegisterForm() {
+  const [loading, setloading] = useState(false);
+  const [formdata, setformdata] = useState({
+    name: "",
+    email: "",
+    gender: "",
+    password: "",
+    profilephoto: "",
+    dob: "",
+  });
+  const [errors, seterror] = useState({});
+  const navigate = useNavigate();
+  const handlechange = (e) => {
+    const { name, value, type, files } = e.target;
+
+    setformdata({
+      ...formdata,
+      [name]: type === "file" ? files[0] : value,
+    });
+    seterror({
+      ...errors,
+      [name]: "",
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const newErrors = {};
+    const trimedname = (formdata.name || "").trim();
+    if (trimedname === "") {
+      newErrors.name = "Name is required";
+    } else if (trimedname.length < 3) {
+      newErrors.name = "Name must be at least 3 characters";
+    } else if (trimedname.length > 50) {
+      newErrors.name = "Name cannot exceed 50 characters";
+    }
+
+    const email = (formdata.email || "").trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const gmailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+
+    if (email === "") {
+      newErrors.email = "email is  required";
+    } else if (!emailPattern.test(email)) {
+      newErrors.email = "please enter a valid email";
+    } else if (!gmailPattern.test(email)) {
+      newErrors.email = "please enter a valid email";
+    }
+
+    if (!formdata.dob) {
+      newErrors.dob = "Date of Birth is required";
+    } else {
+      const birthDate = new Date(formdata.dob);
+      if (isNaN(birthDate.getTime())) {
+        newErrors.dob = "Enter a valid Date of Birth";
+      } else if (birthDate > new Date()) {
+        newErrors.dob = "Date of Birth cannot be in the future";
+      }
+    }
+
+    if (formdata.password === "") {
+      newErrors.password = "password is required";
+    } else if (formdata.password.length < 8) {
+      newErrors.password = "pasasword must be at least 8 characters";
+    }
+    if (
+      !formdata.gender ||
+      !["male", "female", "other"].includes(formdata.gender)
+    ) {
+      newErrors.gender = "Please select gender";
+    }
+
+    if (!formdata.profilephoto) {
+      newErrors.profilephoto = "profilphoto is required";
+    }
+
+    seterror(newErrors);
+    if (Object.keys(newErrors).length > 0) {
+      return;
+    } else {
+      console.log(formdata);
+    }
+    const senddata = new FormData();
+    Object.entries(formdata).forEach(([key, value]) => {
+      senddata.append(key, typeof value === "string" ? value.trim() : value);
+    });
+
+    try {
+      setloading(true);
+      const res = await fetch(`${import.meta.env.VITE_URL}/api/register`, {
+        method: "POST",
+        body: senddata,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        console.log("backend error", data.message);
+        return;
+      }
+      console.log("registration successfully:", data);
+      navigate("/login");
+    } catch (err) {
+      console.log("network:", err);
+    } finally {
+      setloading(false);
+    }
+  };
+
   return (
     <div className="auth-split register-split">
       <div className="auth-split-brand">
@@ -92,7 +202,15 @@ function RegisterForm() {
               <p>Fill in your details to get started</p>
             </div>
           </div>
-          <UserFormFields buttontext="Create Account" showLoginLink={true} />
+          <UserFormFields
+            formdata={formdata}
+            buttontext="Create Account"
+            showLoginLink={true}
+            handlechange={handlechange}
+            handleSubmit={handleSubmit}
+            errors={errors}
+            loading={loading}
+          />
         </div>
       </div>
     </div>

@@ -77,14 +77,40 @@ function AppLayout({ children, title, subtitle }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
+  const [user, setuser] = useState(null);
 
-  const navItems = [
-    { label: "Users", path: "/admin/users", icon: "users" },
+  const userName = user?.name || "";
+  const role = user?.role || "";
+  const userPhoto = user?.profilephoto || "";
+
+  const navItems = [];
+
+  if (role === "admin") {
+    navItems.push({ label: "Users", path: "/admin/users", icon: "users" });
+  }
+  navItems.push(
     { label: "My Profile", path: "/profile", icon: "profile" },
     { label: "Settings", path: "/settings", icon: "settings" },
-  ];
+  );
 
   useEffect(() => {
+    const fetchprofiledata = async () => {
+      const token = localStorage.getItem("token");
+      try {
+        const res = await fetch(`${import.meta.env.VITE_URL}/api/getprofile`, {
+          method: "GET",
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setuser(data.user);
+        }
+      } catch {}
+    };
+    fetchprofiledata();
+
     const handleClickOutside = (e) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
         setUserMenuOpen(false);
@@ -98,6 +124,11 @@ function AppLayout({ children, title, subtitle }) {
     setSidebarOpen(false);
     setUserMenuOpen(false);
     navigate(path);
+  };
+
+  const handlelogout = async () => {
+    localStorage.removeItem("token");
+    navigate("/login");
   };
 
   return (
@@ -164,11 +195,10 @@ function AppLayout({ children, title, subtitle }) {
               {title && <h1 className="top-header-title">{title}</h1>}
               {subtitle && <p className="top-header-subtitle">{subtitle}</p>}
             </div>
-          </div>
+          </div>  
 
           <div className="top-header-right">
-            <span className="top-header-role-badge">admin</span>
-
+            {role && <span className="top-header-role-badge">{role}</span>}
             <div className="user-menu-wrap" ref={userMenuRef}>
               <button
                 type="button"
@@ -177,8 +207,18 @@ function AppLayout({ children, title, subtitle }) {
                 aria-expanded={userMenuOpen}
                 aria-haspopup="true"
               >
-                <span className="user-menu-initials">JD</span>
-                <span className="user-menu-name">John Doe</span>
+                {userPhoto ? (
+                  <img
+                    className="user-menu-avatar"
+                    src={`${import.meta.env.VITE_URL}/uploads/${userPhoto}`}
+                    alt={userName}
+                  />
+                ) : (
+                  <span className="user-menu-initials">
+                    {userName ? userName[0].toUpperCase() : "U"}
+                  </span>
+                )}{" "}
+                <span className="user-menu-name">{userName}</span>
                 <svg
                   className={`user-menu-chevron ${userMenuOpen ? "open" : ""}`}
                   width="16"
@@ -195,8 +235,10 @@ function AppLayout({ children, title, subtitle }) {
               {userMenuOpen && (
                 <div className="user-menu-dropdown">
                   <div className="user-menu-dropdown-header">
-                    <span className="user-menu-dropdown-name">John Doe</span>
-                    <span className="user-menu-dropdown-role">admin</span>
+                    <span className="user-menu-dropdown-name">{userName}</span>
+                    <span className="user-menu-dropdown-role">
+                      {role ? role : ""}
+                    </span>
                   </div>
                   <div className="user-menu-divider" />
                   <button type="button" onClick={() => handleNav("/profile")}>
@@ -211,7 +253,7 @@ function AppLayout({ children, title, subtitle }) {
                   <button
                     type="button"
                     className="user-menu-logout"
-                    onClick={() => handleNav("/login")}
+                    onClick={handlelogout}
                   >
                     <NavIcon name="logout" />
                     Logout
